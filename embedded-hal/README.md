@@ -80,7 +80,7 @@ to your crate before publishing it!
 
 ## Optional Cargo features
 
-- **`defmt-03`**: Derive `defmt::Format` from `defmt` 0.3 for enums and structs.
+- **`defmt`**: Derive `defmt::Format` from `defmt` 1.0 for enums and structs.
 
 ## Minimum Supported Rust Version (MSRV)
 

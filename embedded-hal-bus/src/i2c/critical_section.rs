@@ -16,7 +16,7 @@ pub struct CriticalSectionDevice<'a, T> {
 impl<'a, T> CriticalSectionDevice<'a, T> {
     /// Create a new `CriticalSectionDevice`.
     #[inline]
-    pub fn new(bus: &'a Mutex<RefCell<T>>) -> Self {
+    pub const fn new(bus: &'a Mutex<RefCell<T>>) -> Self {
         Self { bus }
     }
 }

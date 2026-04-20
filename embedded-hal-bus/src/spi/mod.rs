@@ -26,12 +26,12 @@ pub use rc::*;
 
 pub use self::critical_section::*;
 
-#[cfg(feature = "defmt-03")]
-use crate::defmt;
+// `defmt` is resolved at crate root via the optional `defmt` feature; no
+// re-import needed in this module.
 
 /// Error type for [`ExclusiveDevice`] operations.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
-#[cfg_attr(feature = "defmt-03", derive(defmt::Format))]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum DeviceError<BUS, CS> {
     /// An inner SPI bus operation failed.
     Spi(BUS),
@@ -67,15 +67,14 @@ where
 impl From<DeviceError<Infallible, Infallible>> for Infallible {
     fn from(value: DeviceError<Infallible, Infallible>) -> Self {
         match value {
-            DeviceError::Spi(e) => e,
-            DeviceError::Cs(e) => e,
+            DeviceError::Spi(e) | DeviceError::Cs(e) => e,
         }
     }
 }
 
 /// Dummy [`DelayNs`](embedded_hal::delay::DelayNs) implementation that panics on use.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
-#[cfg_attr(feature = "defmt-03", derive(defmt::Format))]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct NoDelay;
 
 #[cold]

@@ -13,6 +13,18 @@ use portable_atomic::AtomicBool;
 ///
 /// To use `AtomicDevice`, you must wrap the bus with this struct, and then
 /// construct multiple `AtomicDevice` instances with references to it.
+///
+/// # Panic safety
+///
+/// The lock is implemented as an `AtomicBool` toggled by an `AtomicDevice`
+/// transaction; if the transaction body panics — which in `std` builds can
+/// be caught by `catch_unwind` — the lock is **never released**. Subsequent
+/// transactions on any `AtomicDevice` borrowing this `AtomicCell` will
+/// return `AtomicError::Busy` permanently. There is no equivalent of
+/// `std::sync::Mutex::poison` recovery; if you need that semantic on
+/// hosted targets, use [`MutexDevice`](crate::spi::MutexDevice) instead.
+/// On `no_std` targets with `panic = "abort"` (the embedded default) this
+/// is moot — the program terminates on panic regardless.
 pub struct AtomicCell<BUS> {
     pub(crate) bus: UnsafeCell<BUS>,
     pub(crate) busy: AtomicBool,

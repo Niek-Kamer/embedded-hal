@@ -70,7 +70,7 @@ pub struct RefCellDevice<'a, T> {
 impl<'a, T> RefCellDevice<'a, T> {
     /// Create a new `RefCellDevice`.
     #[inline]
-    pub fn new(bus: &'a RefCell<T>) -> Self {
+    pub const fn new(bus: &'a RefCell<T>) -> Self {
         Self { bus }
     }
 }

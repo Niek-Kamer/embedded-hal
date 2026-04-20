@@ -14,7 +14,7 @@ pub struct MutexDevice<'a, T> {
 impl<'a, T> MutexDevice<'a, T> {
     /// Create a new `MutexDevice`.
     #[inline]
-    pub fn new(bus: &'a Mutex<T>) -> Self {
+    pub const fn new(bus: &'a Mutex<T>) -> Self {
         Self { bus }
     }
 }

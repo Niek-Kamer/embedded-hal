@@ -1,0 +1,78 @@
+# cargo-deny config for the embedded-hal workspace.
+#
+# Run locally with `cargo deny check`. Wired into CI in
+# `.github/workflows/harness.yml` (`cargo-deny` job).
+#
+# Format reference: https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+# Cover every target that any workspace member ships to. Keeps the report
+# honest for crates that gate code on cfg(target_os/cfg(target_arch).
+all-features = true
+# Don't check dev-deps — they don't ship to consumers and can pull in
+# heavier licenses (e.g. tokio's full feature set).
+exclude-dev = true
+
+[licenses]
+# Permissive list only. Any GPL/AGPL/copyleft pull-in must be flagged so
+# the maintainers can pick an alternative or document the license intent.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "0BSD",
+    "BSL-1.0",
+    "CC0-1.0",
+    "MPL-2.0",
+]
+# Confidence threshold for license detection (1.0 = exact match required).
+# 0.93 is the cargo-deny default; matches almost all dual-licensed crates.
+confidence-threshold = 0.93
+
+[bans]
+# Workspace currently has ZERO non-justified duplicate dependencies
+# (verified after dropping the stm32f1 dev-dep). Keep it that way —
+# duplicates increase binary size, slow builds, and signal an upgrade
+# gap somewhere.
+multiple-versions = "deny"
+# Documented duplicate exceptions. Each entry needs a clear reason so
+# the next maintainer understands whether it's still needed.
+skip = [
+    # (Currently empty. The previous `defmt@0.3` skip was removed when the
+    # workspace dropped the `defmt-03` back-compat feature in patch 011 —
+    # see docs/research/011-drop-defmt-03.md.)
+]
+# Crates we never want to depend on, and why.
+deny = [
+    # Add entries as `{ name = "foo", reason = "..." }` when a real one comes up.
+]
+# `wildcards = "deny"` catches `version = "*"` constraints in published
+# crates, but `allow-wildcard-paths = true` permits the path-only deps that
+# `test-support` (publish = false) uses to reference the other workspace
+# members. This is the standard pattern for an internal-only test crate.
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[advisories]
+# Use the upstream RustSec database for vulnerability and yank checks.
+db-path = "~/.cargo/advisory-db"
+db-urls = ["https://github.com/rustsec/advisory-db"]
+# Yanked crates often signal supply-chain trouble — fail the build.
+yanked = "deny"
+# Unmaintained / unsound advisories are warnings, not errors. They often
+# require coordinated upstream changes; CI shouldn't block PRs on them
+# but the maintainers should review periodically.
+unmaintained = "workspace"
+
+[sources]
+# Only the canonical crates.io registry is allowed. No git deps, no
+# private registries — keeps supply-chain attack surface minimal.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

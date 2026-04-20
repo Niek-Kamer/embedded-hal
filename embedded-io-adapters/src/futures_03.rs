@@ -18,7 +18,7 @@ pub struct FromFutures<T: ?Sized> {
 
 impl<T> FromFutures<T> {
     /// Create a new adapter.
-    pub fn new(inner: T) -> Self {
+    pub const fn new(inner: T) -> Self {
         Self { inner }
     }
 
@@ -30,12 +30,12 @@ impl<T> FromFutures<T> {
 
 impl<T: ?Sized> FromFutures<T> {
     /// Borrow the inner object.
-    pub fn inner(&self) -> &T {
+    pub const fn inner(&self) -> &T {
         &self.inner
     }
 
     /// Mutably borrow the inner object.
-    pub fn inner_mut(&mut self) -> &mut T {
+    pub const fn inner_mut(&mut self) -> &mut T {
         &mut self.inner
     }
 }

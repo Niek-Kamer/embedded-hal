@@ -24,7 +24,7 @@ impl<Bus> RcDevice<Bus> {
     /// This function does not increment the reference count for the bus:
     /// you will need to call `Rc::clone(&bus)` if you only have a `&Rc<RefCell<Bus>>`.
     #[inline]
-    pub fn new(bus: Rc<RefCell<Bus>>) -> Self {
+    pub const fn new(bus: Rc<RefCell<Bus>>) -> Self {
         Self { bus }
     }
 }

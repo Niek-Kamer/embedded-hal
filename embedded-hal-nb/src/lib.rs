@@ -68,12 +68,26 @@
 //! use embedded_hal_nb::serial;
 //! use nb;
 //!
-//! // device crate
+//! // device crate (`stm32f1` is stubbed below to keep the doctest free of
+//! // hardware-specific dependencies; in real code you'd `use stm32f1::stm32f103::USART1;`)
+//! # mod stm32f1 { pub mod stm32f103 {
+//! #     pub struct USART1;
+//! #     pub struct StatusReg;
+//! #     pub struct DataReg;
+//! #     pub struct Bit;
+//! #     impl Bit { pub fn bit_is_set(&self) -> bool { false } }
+//! #     pub struct DataBits;
+//! #     impl DataBits { pub fn bits(&self) -> u32 { 0 } }
+//! #     impl StatusReg { pub fn ore(&self) -> Bit { Bit } pub fn rxne(&self) -> Bit { Bit } }
+//! #     impl DataReg { pub fn bits(&self) -> u32 { 0 } pub fn read(&self) -> DataBits { DataBits } }
+//! #     pub struct UsartRegs { pub sr: StatusReg, pub dr: DataReg }
+//! #     impl UsartRegs { pub fn new() -> Self { Self { sr: StatusReg, dr: DataReg } } }
+//! # } }
 //! use stm32f1::stm32f103::USART1;
 //!
 //! /// A serial interface
 //! // NOTE generic over the USART peripheral
-//! pub struct Serial<USART> { usart: USART }
+//! pub struct Serial<USART> { usart: stm32f1::stm32f103::UsartRegs, _p: core::marker::PhantomData<USART> }
 //!
 //! // convenience type alias
 //! pub type Serial1 = Serial<USART1>;
@@ -85,7 +99,7 @@
 //! impl embedded_hal_nb::serial::Read<u8> for Serial<USART1> {
 //!     fn read(&mut self) -> nb::Result<u8, Self::Error> {
 //!         // read the status register
-//!         let isr = self.usart.sr.read();
+//!         let isr = &self.usart.sr;
 //!
 //!         if isr.ore().bit_is_set() {
 //!             // Error: Buffer overrun
@@ -103,7 +117,7 @@
 //! }
 //!
 //! impl embedded_hal_nb::serial::Write<u8> for Serial<USART1> {
-//!     fn write(&mut self, byte: u8) -> nb::Result<(), Self::Error> {
+//!     fn write(&mut self, _byte: u8) -> nb::Result<(), Self::Error> {
 //!         // Similar to the `read` implementation
 //!         # Ok(())
 //!     }

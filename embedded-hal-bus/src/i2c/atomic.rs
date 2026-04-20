@@ -94,14 +94,22 @@ pub enum AtomicError<T: Error> {
 
 impl<T: Error> Error for AtomicError<T> {
     fn kind(&self) -> ErrorKind {
+        // Explicit match — see the parallel comment in `spi/atomic.rs`.
         match self {
             AtomicError::Other(e) => e.kind(),
-            _ => ErrorKind::Other,
+            AtomicError::Busy => ErrorKind::Other,
         }
     }
 }
 
-unsafe impl<T> Send for AtomicDevice<'_, T> {}
+// `AtomicDevice<'_, T>` is `Send` iff `&AtomicCell<T>` is `Send`, which —
+// per the `Sync` impl on `AtomicCell` in `util.rs` — requires `T: Send`.
+// We rely on auto-derive to enforce this; the previous explicit
+// `unsafe impl<T> Send for AtomicDevice<'_, T> {}` (no `T: Send` bound)
+// would have allowed `tokio::spawn`-ing an `AtomicDevice` carrying a
+// non-`Send` `T` to another thread, which could then lock the cell to
+// obtain `&mut T` on a thread that should never have touched it.
+// See docs/research/007-bus-soundness-audit.md.
 
 impl<'a, T> AtomicDevice<'a, T>
 where
@@ -109,7 +117,7 @@ where
 {
     /// Create a new `AtomicDevice`.
     #[inline]
-    pub fn new(bus: &'a AtomicCell<T>) -> Self {
+    pub const fn new(bus: &'a AtomicCell<T>) -> Self {
         Self { bus }
     }
 
@@ -127,6 +135,13 @@ where
             )
             .map_err(|_| AtomicError::<T::Error>::Busy)?;
 
+        // SAFETY: we just transitioned `busy` from false → true via the
+        // SeqCst CAS above. Any other thread observing `busy == true` will
+        // fail its own CAS and not enter this block, so we have exclusive
+        // access to the inner `T` until we store(false) below. Note: if
+        // `f` panics, `busy` stays true and the cell becomes permanently
+        // unreachable — see the `AtomicCell` doc comment about panic
+        // poisoning.
         let result = f(unsafe { &mut *self.bus.bus.get() });
 
         self.bus

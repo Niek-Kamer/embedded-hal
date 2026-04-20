@@ -1,8 +1,8 @@
 [package]
 name = "embedded-io"
 version = "0.7.1"
-edition = "2021"
-rust-version = "1.81"
+edition = "2024"
+rust-version = "1.85"
 description = "Embedded IO traits"
 repository = "https://github.com/rust-embedded/embedded-hal"
 readme = "README.md"
@@ -19,6 +19,15 @@ defmt = ["dep:defmt"]
 
 [dependencies]
 defmt = { version = "1", optional = true }
+
+[dev-dependencies]
+test-support = { path = "../test-support" }
+criterion = { version = "0.8", default-features = false, features = ["plotters", "cargo_bench_support"] }
+
+[[bench]]
+name = "impls"
+harness = false
+required-features = ["std"]
 
 [package.metadata.docs.rs]
 features = ["std"]

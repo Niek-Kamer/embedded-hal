@@ -50,7 +50,7 @@ impl Read for VecDeque<u8> {
     }
 }
 
-/// BufRead is implemented for `VecDeque<u8>` by reading bytes from the front of the `VecDeque`.
+/// `BufRead` is implemented for `VecDeque<u8>` by reading bytes from the front of the `VecDeque`.
 #[cfg_attr(docsrs, doc(cfg(any(feature = "std", feature = "alloc"))))]
 impl BufRead for VecDeque<u8> {
     /// Returns the contents of the "front" slice as returned by

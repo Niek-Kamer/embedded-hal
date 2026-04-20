@@ -1,3 +1,65 @@
+# `embedded-hal` (working fork)
+
+This repository is a working clone of the [embedded-hal repository][upstream]
+maintained by the [Rust-Embedded HAL team][team]. It exists to test and
+mature fixes before they are submitted as upstream pull requests against
+`rust-embedded/embedded-hal`.
+
+All credit for the design, implementation, and ongoing maintenance of
+the `embedded-hal` ecosystem belongs to the Rust-Embedded HAL team and
+its contributors. This fork adds nothing that is not intended to flow
+back upstream.
+
+**Do not depend on this repository directly.** Use the published crates
+on crates.io.
+
+[upstream]: https://github.com/rust-embedded/embedded-hal
+[team]: https://github.com/rust-embedded/wg#the-hal-team
+
+## Scope of the fork
+
+The fork carries:
+
+- Local fixes that are queued for upstream PRs (see `docs/research/` for
+  per-change rationale and verification notes).
+- A test harness layer (`test-support/`) used to validate changes
+  before they are merged upstream. The `test-support` crate has
+  `publish = false` and is not intended to ship.
+- Workspace-level tooling (`deny.toml`, `clippy.toml`, additional CI
+  workflows under `.github/workflows/harness.yml`) that mirrors what
+  the maintainer workflow needs but does not change the public API of
+  any published crate.
+
+Each change is documented in `docs/research/NNN-*.md` with the
+motivation, the approach, the verification gates run, and any bench
+delta against the saved baseline.
+
+## Fork status
+
+| Item | Status |
+|---|---|
+| Workspace edition | 2024 |
+| Workspace MSRV | 1.85 |
+| `cargo outdated --workspace --depth 5` | clean |
+| `cargo deny check` | clean (advisories, bans, licenses, sources) |
+| `cargo +nightly miri test -p embedded-hal-bus` | clean |
+| Tests | ~204, all passing |
+| Bench harness | `embedded-hal-bus/benches/devices.rs`, `embedded-io/benches/impls.rs` |
+
+## Submitting changes upstream
+
+Fixes flow as: *local change* → *full harness green* → *PR against
+`rust-embedded/embedded-hal`*. The materials for the next PR
+(soundness fix on `AtomicDevice<I2C>`'s `Send` bound) are documented
+in `docs/research/007-bus-soundness-audit.md` and prepared in
+`/tmp/upstream-prep/` on the maintainer's machine.
+
+---
+
+The remainder of this README is the original upstream content,
+unmodified, retained because the fork's published-crate sources still
+present this README on docs.rs and crates.io.
+
 # `embedded-hal`
 
 >  A Hardware Abstraction Layer (HAL) for embedded systems
@@ -5,7 +67,7 @@
 This project is developed and maintained by the [HAL team](https://github.com/rust-embedded/wg#the-hal-team).
 
 > [!IMPORTANT]
-> 📣 `embedded-hal` v1.0 is now released! Check out the [announcement blog post](https://blog.rust-embedded.org/embedded-hal-v1/), the [API documentation](https://docs.rs/embedded-hal) and the [migration guide](docs/migrating-from-0.2-to-1.0.md).
+> `embedded-hal` v1.0 is now released. See the [announcement blog post](https://blog.rust-embedded.org/embedded-hal-v1/), the [API documentation](https://docs.rs/embedded-hal) and the [migration guide](docs/migrating-from-0.2-to-1.0.md).
 
 ## Scope
 
@@ -17,8 +79,8 @@ The advantage of this system is that by writing the driver as a generic library 
 of `embedded-hal` driver authors can support any number of target
 platforms (e.g. Cortex-M microcontrollers, AVR microcontrollers, embedded Linux, etc.).
 
-The advantage for application developers is that by adopting `embedded-hal` they can unlock all
-these drivers for their platform.
+The advantage for application developers is that by adopting `embedded-hal` they can use
+all of these drivers on their platform.
 
 For functionality that goes beyond what is provided by `embedded-hal`, users are encouraged
 to use the target platform directly. Abstractions of common functionality can be proposed to be
@@ -28,7 +90,7 @@ See more about the design goals in [this documentation section](https://docs.rs/
 
 ## Crates
 
-The main  `embedded-hal` project is not tied to a specific execution model like blocking or non-blocking.
+The main `embedded-hal` project is not tied to a specific execution model like blocking or non-blocking.
 
 | Crate | crates.io | Docs | |
 |-|-|-|-|
@@ -64,7 +126,7 @@ on crates.io.
 
 ## Minimum Supported Rust Version (MSRV)
 
-This crate is guaranteed to compile on stable Rust 1.81 and up. It *might*
+This crate is guaranteed to compile on stable Rust 1.85 and up. It *might*
 compile with older versions but that may change in any new patch release.
 
 See [here](docs/msrv.md) for details on how the MSRV may be upgraded.

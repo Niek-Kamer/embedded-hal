@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Breaking
+- Removed the `defmt-03` Cargo feature. Replaced with a new `defmt`
+  feature backed by `defmt 1.0` (matching the rest of the workspace).
+  See `docs/research/011-drop-defmt-03.md` for rationale.
+
 ### Added
 - Add `async` versions of `OutputPin`, `StatefulOutputPin` and `InputPin`.
 - Re-export `digital` error types from `embedded-hal`.
+- New `defmt` feature (1.0) replacing the old `defmt-03` (0.3) back-compat path.
 
 ## [v1.0.0] - 2023-12-28
 

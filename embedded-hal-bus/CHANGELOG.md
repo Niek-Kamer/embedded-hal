@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
-- Your change here!
+### Breaking
+- Removed the `defmt-03` Cargo feature. Replaced with a new `defmt`
+  feature backed by `defmt 1.0` (matching the rest of the workspace).
+  See `docs/research/011-drop-defmt-03.md` for rationale.
 
 ## [v0.3.0] - 2025-01-21
 

@@ -19,7 +19,7 @@ pub struct FromTokio<T: ?Sized> {
 
 impl<T> FromTokio<T> {
     /// Create a new adapter.
-    pub fn new(inner: T) -> Self {
+    pub const fn new(inner: T) -> Self {
         Self { inner }
     }
 
@@ -31,12 +31,12 @@ impl<T> FromTokio<T> {
 
 impl<T: ?Sized> FromTokio<T> {
     /// Borrow the inner object.
-    pub fn inner(&self) -> &T {
+    pub const fn inner(&self) -> &T {
         &self.inner
     }
 
     /// Mutably borrow the inner object.
-    pub fn inner_mut(&mut self) -> &mut T {
+    pub const fn inner_mut(&mut self) -> &mut T {
         &mut self.inner
     }
 }

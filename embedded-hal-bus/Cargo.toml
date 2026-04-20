@@ -5,8 +5,8 @@ authors = [
 categories = ["embedded", "hardware-support", "no-std"]
 description = "Bus/Device connection mechanisms for embedded-hal, a Hardware Abstraction Layer (HAL) for embedded systems"
 documentation = "https://docs.rs/embedded-hal-bus"
-edition = "2021"
-rust-version = "1.81"
+edition = "2024"
+rust-version = "1.85"
 keywords = ["hal", "IO"]
 license = "MIT OR Apache-2.0"
 name = "embedded-hal-bus"
@@ -26,17 +26,27 @@ std = ["alloc"]
 portable-atomic = ["dep:portable-atomic"]
 # Enable `embedded-hal-async` support.
 async = ["dep:embedded-hal-async"]
-# Derive `defmt::Format` from `defmt` 0.3 for enums and structs. See https://github.com/knurling-rs/defmt for more info
-defmt-03 = ["dep:defmt-03", "embedded-hal/defmt-03", "embedded-hal-async?/defmt-03"]
+# Derive `defmt::Format` from `defmt` 1.0 for enums and structs. See https://github.com/knurling-rs/defmt for more info
+defmt = ["dep:defmt", "embedded-hal/defmt", "embedded-hal-async?/defmt"]
 # Enables additional utilities requiring a global allocator.
 alloc = []
 
 [dependencies]
 embedded-hal = { version = "1.0.0", path = "../embedded-hal" }
 embedded-hal-async = { version = "1.0.0", path = "../embedded-hal-async", optional = true }
-critical-section = { version = "1.0" }
-defmt-03 = { package = "defmt", version = "0.3", optional = true }
+critical-section = { version = "1.2" }
+defmt = { version = "1", optional = true }
 portable-atomic = {version = "1.3", default-features = false, optional = true, features = ["require-cas"]}
+
+[dev-dependencies]
+test-support = { path = "../test-support" }
+critical-section = { version = "1.2", features = ["std"] }
+criterion = { version = "0.8", default-features = false, features = ["plotters", "cargo_bench_support"] }
+
+[[bench]]
+name = "devices"
+harness = false
+required-features = ["std"]
 
 [package.metadata.docs.rs]
 features = ["std", "async"]

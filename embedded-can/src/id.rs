@@ -87,7 +87,7 @@ impl ExtendedId {
 
     /// Returns the Base ID part of this extended identifier.
     #[must_use]
-    pub fn standard_id(&self) -> StandardId {
+    pub const fn standard_id(&self) -> StandardId {
         // ID-28 to ID-18
         StandardId((self.0 >> 18) as u16)
     }
@@ -114,6 +114,7 @@ impl Id {
     ///
     /// In all other cases, it is recommended to de-structure the ID with a match statement.
     #[inline]
+    #[must_use]
     pub const fn as_raw_unchecked(&self) -> u32 {
         match self {
             Id::Standard(id) => id.as_raw() as u32,

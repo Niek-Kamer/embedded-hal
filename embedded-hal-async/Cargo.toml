@@ -5,18 +5,22 @@ authors = [
 categories = ["asynchronous", "embedded", "hardware-support", "no-std"]
 description = "An asynchronous Hardware Abstraction Layer (HAL) for embedded systems"
 documentation = "https://docs.rs/embedded-hal-async"
-edition = "2021"
+edition = "2024"
 keywords = ["hal", "IO"]
 license = "MIT OR Apache-2.0"
 name = "embedded-hal-async"
 readme = "README.md"
 repository = "https://github.com/rust-embedded/embedded-hal"
 version = "1.0.0"
-rust-version = "1.75"
+rust-version = "1.85"
 
 [features]
-defmt-03 = ["dep:defmt-03", "embedded-hal/defmt-03"]
+defmt = ["dep:defmt", "embedded-hal/defmt"]
 
 [dependencies]
 embedded-hal = { version = "1.0.0", path = "../embedded-hal" }
-defmt-03 = { package = "defmt", version = "0.3", optional = true }
+defmt = { version = "1", optional = true }
+
+[dev-dependencies]
+test-support = { path = "../test-support" }
+pollster = "0.4"

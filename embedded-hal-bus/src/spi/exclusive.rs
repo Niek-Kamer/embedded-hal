@@ -38,13 +38,13 @@ impl<BUS, CS, D> ExclusiveDevice<BUS, CS, D> {
 
     /// Returns a reference to the underlying bus object.
     #[inline]
-    pub fn bus(&self) -> &BUS {
+    pub const fn bus(&self) -> &BUS {
         &self.bus
     }
 
     /// Returns a mutable reference to the underlying bus object.
     #[inline]
-    pub fn bus_mut(&mut self) -> &mut BUS {
+    pub const fn bus_mut(&mut self) -> &mut BUS {
         &mut self.bus
     }
 }

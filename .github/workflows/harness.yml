@@ -1,0 +1,137 @@
+on:
+  push:
+    branches-ignore:
+      - "gh-readonly-queue/**"
+  pull_request:
+  merge_group:
+
+name: Test harness matrix
+
+# Quality gates added during the harness rollout. Extends the existing
+# test.yml/clippy.yml/rustfmt.yml/rustdoc.yml gates with: feature
+# combinations, no_std cross-compile per crate, doctests, minimum-version
+# resolution, line coverage floor, supply-chain (cargo-deny), and miri.
+# Update the floor in the `coverage` job ONLY by raising it; lowering it
+# requires a documented justification in the PR.
+
+env:
+  RUSTFLAGS: '--deny warnings'
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  # Every feature subset must compile per-crate. Skips dev-deps so the gate
+  # measures only what downstream consumers see.
+  feature-powerset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-hack
+      - run: cargo hack check --feature-powerset --no-dev-deps --workspace --exclude test-support
+
+  # Cross-compile each crate (sans adapters that need std) for a Cortex-M
+  # target with no default features. Catches accidental std leaks.
+  no-std-target:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        crate:
+          - embedded-hal
+          - embedded-hal-async
+          - embedded-hal-nb
+          - embedded-hal-bus
+          - embedded-can
+          - embedded-io
+          - embedded-io-async
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          target: thumbv7em-none-eabihf
+      - run: cargo check -p ${{ matrix.crate }} --no-default-features --target thumbv7em-none-eabihf
+
+  # Doctests run separately because `cargo test --doc` is independent from
+  # the unit/integration test binaries and easy to silently break.
+  doctests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --doc --workspace --all-features
+
+  # Verify declared lower bounds in Cargo.toml actually resolve and build.
+  # Catches stale version constraints that lock out downstream users.
+  direct-minimal-versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo +nightly -Z direct-minimal-versions check --workspace --all-features
+
+  # Confirm the test-support crate itself stays clippy-clean. Production
+  # crates are checked by the existing clippy.yml workflow.
+  test-support-clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo clippy -p test-support --all-targets -- --deny=warnings
+
+  # Production-code line coverage. Floor: 45% (baseline 46.20% after the
+  # targeted defaults push — embedded-io/src/lib.rs covered 49.72% → 75.14%).
+  # Raise this number when coverage genuinely improves; never lower it
+  # without an explicit justification in the PR description. test-support
+  # is excluded because it's not shipped — only its consumers are gated.
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: cargo llvm-cov --workspace --all-features --exclude test-support --fail-under-lines 45
+
+  # Supply-chain audit: license allowlist, RustSec advisories, banned
+  # crates, duplicate detection, source restriction. Config in deny.toml.
+  cargo-deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  # Miri catches UB in the unsafe paths of embedded-hal-bus (UnsafeCell +
+  # AtomicBool inside AtomicCell, dropping CS pin guards, etc.). Targeted
+  # at the bus crate's concurrency tests because that's where the unsafe
+  # lives. Other crates are pure trait code with no unsafe to chase.
+  miri:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: miri
+      - run: cargo +nightly miri test -p embedded-hal-bus --features std --tests
+        env:
+          MIRIFLAGS: '-Zmiri-strict-provenance -Zmiri-symbolic-alignment-check'
+
+  # Verify benches still compile. We deliberately do NOT run them — perf
+  # gates are too noisy across GitHub-hosted runners (variable CPU, shared
+  # tenants). Local `cargo bench -- --baseline` is the actual regression
+  # workflow; CI just catches "I broke the bench harness" before it lands.
+  bench-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo bench -p embedded-hal-bus --features std --bench devices --no-run
+      - run: cargo bench -p embedded-io --features std --bench impls --no-run

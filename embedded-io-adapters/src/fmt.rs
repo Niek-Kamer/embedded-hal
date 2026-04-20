@@ -1,14 +1,14 @@
 //! Adapters to the `core::fmt::Write`.
 
 /// Adapter to the `core::fmt::Write` trait.
-#[derive(Clone, Default, PartialEq, Debug)]
+#[derive(Clone, Default, PartialEq, Eq, Debug)]
 pub struct ToFmt<T: ?Sized> {
     inner: T,
 }
 
 impl<T> ToFmt<T> {
     /// Create a new adapter.
-    pub fn new(inner: T) -> Self {
+    pub const fn new(inner: T) -> Self {
         Self { inner }
     }
 
@@ -20,12 +20,12 @@ impl<T> ToFmt<T> {
 
 impl<T: ?Sized> ToFmt<T> {
     /// Borrow the inner object.
-    pub fn inner(&self) -> &T {
+    pub const fn inner(&self) -> &T {
         &self.inner
     }
 
     /// Mutably borrow the inner object.
-    pub fn inner_mut(&mut self) -> &mut T {
+    pub const fn inner_mut(&mut self) -> &mut T {
         &mut self.inner
     }
 }

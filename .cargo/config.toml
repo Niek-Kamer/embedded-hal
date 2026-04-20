@@ -1,0 +1,5 @@
+[alias]
+# Full local matrix matching CI. Run with `cargo xtest`.
+xtest = "test --workspace --all-features"
+xclippy = "clippy --workspace --all-targets --all-features -- -D warnings"
+xcheck-no-std = "check --target thumbv7em-none-eabihf --no-default-features"

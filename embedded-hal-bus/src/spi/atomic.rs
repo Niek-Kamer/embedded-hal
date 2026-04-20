@@ -107,9 +107,12 @@ where
 
 impl<T: Error> Error for AtomicError<T> {
     fn kind(&self) -> ErrorKind {
+        // Match each variant explicitly so adding a new variant to
+        // `AtomicError` becomes a hard compile error here, rather than
+        // silently falling through into `ErrorKind::Other`.
         match self {
             AtomicError::Other(e) => e.kind(),
-            _ => ErrorKind::Other,
+            AtomicError::Busy => ErrorKind::Other,
         }
     }
 }
@@ -140,6 +143,13 @@ where
             )
             .map_err(|_| AtomicError::Busy)?;
 
+        // SAFETY: we just transitioned `busy` from false → true via the
+        // SeqCst CAS above. Any other thread observing `busy == true` will
+        // fail its own CAS and not enter this block, so we have exclusive
+        // access to the inner `BUS` until we store(false) below. Note: if
+        // `transaction` panics, `busy` stays true and the cell becomes
+        // permanently unreachable — see the `AtomicCell` doc comment
+        // about panic poisoning.
         let bus = unsafe { &mut *self.bus.bus.get() };
 
         let result = transaction(operations, bus, &mut self.delay, &mut self.cs);

@@ -16,8 +16,8 @@ mod private {
     impl Sealed for TenBitAddress {}
 }
 
-// needed to prevent defmt macros from breaking, since they emit code that does `defmt::blahblah`.
-#[cfg(feature = "defmt-03")]
-use defmt_03 as defmt;
-#[cfg(all(feature = "defmt", not(feature = "defmt-03")))]
-use defmt;
+// (Previously this file imported `defmt_03 as defmt` to make the
+// derive-macro-emitted `defmt::Format` resolve when the back-compat
+// `defmt-03` feature was used. With `defmt-03` removed in patch 011,
+// the dependency is named `defmt` directly and the derive resolves
+// without an explicit `use`.)

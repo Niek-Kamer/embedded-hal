@@ -10,4 +10,24 @@ members = [
     "embedded-io",
     "embedded-io-async",
     "embedded-io-adapters",
+    "test-support",
 ]
+
+# Clippy is being adopted incrementally. Levels are `warn` at workspace level so
+# local builds are not blocked; CI runs with `-D warnings` to enforce. New code
+# (test-support and any future crates) is expected to be warning-free from day
+# one. Existing crate violations will be addressed in a dedicated cleanup pass
+# AFTER the test harness is in place.
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+correctness = { level = "warn", priority = -1 }
+suspicious = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+
+# Idioms common in trait-heavy embedded crates.
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+type_complexity = "allow"

@@ -10,7 +10,7 @@ pub struct FromStd<T: ?Sized> {
 
 impl<T> FromStd<T> {
     /// Create a new adapter.
-    pub fn new(inner: T) -> Self {
+    pub const fn new(inner: T) -> Self {
         Self { inner }
     }
 
@@ -22,12 +22,12 @@ impl<T> FromStd<T> {
 
 impl<T: ?Sized> FromStd<T> {
     /// Borrow the inner object.
-    pub fn inner(&self) -> &T {
+    pub const fn inner(&self) -> &T {
         &self.inner
     }
 
     /// Mutably borrow the inner object.
-    pub fn inner_mut(&mut self) -> &mut T {
+    pub const fn inner_mut(&mut self) -> &mut T {
         &mut self.inner
     }
 }
@@ -132,7 +132,7 @@ pub struct ToStd<T: ?Sized> {
 
 impl<T> ToStd<T> {
     /// Create a new adapter.
-    pub fn new(inner: T) -> Self {
+    pub const fn new(inner: T) -> Self {
         Self { inner }
     }
 
@@ -144,12 +144,12 @@ impl<T> ToStd<T> {
 
 impl<T: ?Sized> ToStd<T> {
     /// Borrow the inner object.
-    pub fn inner(&self) -> &T {
+    pub const fn inner(&self) -> &T {
         &self.inner
     }
 
     /// Mutably borrow the inner object.
-    pub fn inner_mut(&mut self) -> &mut T {
+    pub const fn inner_mut(&mut self) -> &mut T {
         &mut self.inner
     }
 }
